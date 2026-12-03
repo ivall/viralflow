@@ -68,7 +68,7 @@ impl EditorController {
             if settings.hardware_encoding && !s.editor.project.export.hardware && hardware_name(s.editor.project.export.codec).is_some() {
                 s.editor.update_export(|x| x.hardware = true);
             }
-            export::default_path(&settings.export_folder, &s.editor.project.name, s.editor.project.export.format)
+            export::default_path(settings.export_folder(), &s.editor.project.name, s.editor.project.export.format)
         });
         let Some(path) = path else { return };
         *self.export_path.borrow_mut() = path;
@@ -167,6 +167,16 @@ impl EditorController {
         if let Some(mut path) = dialog.save_file() {
             if path.extension().is_none() {
                 path.set_extension(format.as_str());
+            }
+            // Without a default folder in Settings, the next export starts where this one goes.
+            if let Some(folder) = path.parent().filter(|folder| folder.is_dir()) {
+                let folder = folder.display().to_string();
+                let settings = self.context.settings.get();
+                if settings.export_folder.trim().is_empty() && settings.last_export_folder != folder {
+                    if let Err(error) = self.context.settings.update(|s| s.last_export_folder = folder) {
+                        log::warn!("could not remember the export folder: {error}");
+                    }
+                }
             }
             *self.export_path.borrow_mut() = path;
             self.sync_export();

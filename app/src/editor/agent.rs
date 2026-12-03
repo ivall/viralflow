@@ -542,7 +542,7 @@ impl EditorController {
                 path.set_extension(format.as_str());
                 path
             }
-            None => export::default_path(&self.context.settings.get().export_folder, &name, format),
+            None => export::default_path(self.context.settings.get().export_folder(), &name, format),
         };
         let job = jobs::start("export", "Preparing");
         *self.export_watch.borrow_mut() = Some(job.clone());

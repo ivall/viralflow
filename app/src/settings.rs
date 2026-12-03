@@ -21,6 +21,8 @@ pub struct Settings {
     pub snap: bool,
     pub safe_area: bool,
     pub export_folder: String,
+    /// The folder last picked in the export dialog; used while no default is set.
+    pub last_export_folder: String,
     pub hardware_encoding: bool,
     /// AI apps (Claude, Cursor…) may edit through the local MCP server.
     pub mcp_enabled: bool,
@@ -40,8 +42,21 @@ impl Default for Settings {
             snap: true,
             safe_area: false,
             export_folder: String::new(),
+            last_export_folder: String::new(),
             hardware_encoding: false,
             mcp_enabled: true,
+        }
+    }
+}
+
+impl Settings {
+    /// Where exports go by default: the folder set in Settings, else the one
+    /// last picked in the export dialog (empty means Videos).
+    pub fn export_folder(&self) -> &str {
+        if self.export_folder.trim().is_empty() {
+            &self.last_export_folder
+        } else {
+            &self.export_folder
         }
     }
 }
